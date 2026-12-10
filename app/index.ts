@@ -20,7 +20,7 @@ app.use(express.json())
 app.get('/', (req: Request, res: Response) => {
     res.json({
       status: "all good 👍",
-      version: "Bold summit" // https://chatgpt.com/c/6aaae750-105c-83ea-b15a-bb6203c8615d
+      version: "Golden vector" // https://chatgpt.com/c/6aaae750-105c-83ea-b15a-bb6203c8615d
     })
 })
 

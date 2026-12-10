@@ -13,6 +13,11 @@ spec:
     path: argocd/express-app
     targetRevision: HEAD
 
+    # helm:
+    #   releaseName: express-app
+    #   valueFiles:
+    #     - values.yaml
+
   destination:
     server: https://kubernetes.default.svc
     namespace: express-app
