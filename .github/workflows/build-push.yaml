@@ -1,0 +1,63 @@
+name: "Build Push Express App"
+
+on:
+    push:
+      branches: [main]
+
+jobs:
+    build-push:
+        permissions:
+          contents: write
+        if: false #you can also use this to disble job true/false
+        runs-on: ubuntu-latest
+        env:
+            DOCKER_USER: ${{ secrets.DOCKER_USERNAME }}
+            DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+
+        steps:
+            - name: checkout
+              uses: actions/checkout@v4
+              
+            - name: Get commit sha
+              run: |
+                export SHORT_SHA="${GITHUB_SHA::7}"
+                echo "SHORT_SHA=$SHORT_SHA" >> "$GITHUB_ENV"
+
+            - name: setup docker
+              uses: docker/setup-docker-action@v4
+
+            - name: docker build
+              run: docker build -t ${DOCKER_USER}"/express-gitlab:${{ env.SHORT_SHA }}" express-app/
+
+            - name: docker login
+              run: |
+                echo "$DOCKER_PASSWORD" | docker login --username "$DOCKER_USER" --password-stdin
+            # docker login -u $DOCKER_USER -p $DOCKER_PASSWORD
+            # echo ${{ secrets.DOCKER_TOKEN }} | docker login -u ${{ secrets.DOCKER_USERNAME }} --password-stdin
+
+            - name: docker push
+              run: docker push ${DOCKER_USER}"/express-gitlab:${{ env.SHORT_SHA }}"
+          
+            - name: Update image tag
+              run: |
+                yq -i '.image.tag = strenv(SHORT_SHA)' gitops-argocd/helm-charts/values.yaml
+
+            - name: Commit changes
+              run: |
+                git config user.name "github-actions[bot]"
+                git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+                git add gitops-argocd/helm-charts/values.yaml
+                git commit -m "chore: deploy ${{ env.SHORT_SHA }}"
+
+            - name: Push changes
+              run: git push origin main
+             
+            # - name: Only commit and push if there are staged changes
+            #   run: |
+            #     if ! git diff --staged --quiet; then
+            #       git commit -m "chore: update status.txt"
+            #       git push
+            #     else
+            #       echo "No changes to commit"
+            #     fi

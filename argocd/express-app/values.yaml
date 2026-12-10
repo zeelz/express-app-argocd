@@ -1,0 +1,16 @@
+replicaCount: 2
+
+image:
+  name: "zeelz/express-gitlab"
+  tag: "87a7ec7"
+  pullPolicy: IfNotPresent
+
+containerPort: 3000
+
+service:
+  type: LoadBalancer
+  port: 3000
+
+resources:
+    cpu: "500m"
+    memory: "512Mi"
