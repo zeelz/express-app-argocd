@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+
+metadata:
+  name:
+  namespace: express-app
+  
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/zeelz/express-app-argocd.git
+    path: argocd/express-app
+    targetRevision: HEAD
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: express-app
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+      enabled: true
+      
+    syncOptions:
+      - CreateNamespace=true
